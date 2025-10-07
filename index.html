@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fairblock — Confidential Stablecoins for Real Commerce</title>
+  <meta name="description" content="Programmable confidentiality for enterprise stablecoin payments. Encrypt amounts, disclose by policy, stay composable." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050510;
+      --bg-soft: #0B0B16;
+      --text: #E6E8EA;
+      --text-2: #A7ABB2;
+      --text-dim: #7A7F86;
+      --stroke: #1B1E2C;
+      --card: #0C0E1A;
+      --teal: #00FFFF;
+      --teal-soft: #00E0E0;
+      --purple: #8B5CF6;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      line-height: 1.6; overflow-x: hidden;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(8px);
+      background: color-mix(in oklab, var(--bg) 85%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, var(--stroke) 80%, transparent);
+    }
+    nav { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+    /* Use your logo.png (place it in the same folder as index.html) */
+    .brand img.logo {
+      height: 26px; width: 26px; border-radius: 4px; object-fit: contain; display: block;
+      box-shadow: 0 0 0 0 rgba(0,255,255,0);
+      transition: box-shadow .25s ease, transform .15s ease;
+    }
+    .brand img.logo:hover { box-shadow: 0 0 24px 4px rgba(0,255,255,.15); transform: translateY(-1px); }
+
+    .links a {
+      color: var(--text-2); text-decoration: none; margin-left: 18px; transition: color .2s ease;
+    }
+    .links a:hover { color: var(--text); }
+
+    .hero { position: relative; padding: 80px 0 40px; text-align: center; }
+    h1.hero-title {
+      font-size: clamp(32px, 6vw, 56px);
+      line-height: 1.1; font-weight: 800; margin: 0;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeIn .9s cubic-bezier(.22,1,.36,1) .2s forwards;
+    }
+    .hero-sub {
+      color: var(--text-2); font-size: clamp(16px, 2.2vw, 20px);
+      max-width: 860px; margin: 16px auto 0;
+      opacity: 0; transform: translateY(16px);
+      animation: fadeIn .9s cubic-bezier(.22,1,.36,1) .35s forwards;
+    }
+    .cta { margin-top: 28px; display: flex; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 18px; border-radius: 10px; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; transition: transform .15s ease, background .2s ease, box-shadow .2s ease;
+      will-change: transform;
+    }
+    .btn.primary { background: var(--teal); color: var(--bg); box-shadow: 0 12px 40px rgba(0,255,255,.18); }
+    .btn.primary:hover { background: var(--teal-soft); transform: translateY(-2px); }
+    .btn.secondary { color: var(--teal); border-color: var(--teal); background: transparent; }
+    .btn.secondary:hover { background: color-mix(in oklab, var(--teal) 14%, transparent); transform: translateY(-2px); }
+
+    .pill-grid {
+      margin-top: 32px; display: grid; gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      border: 1px solid var(--stroke);
+      border-radius: 18px; padding: 18px;
+      background: linear-gradient(to bottom, color-mix(in oklab, var(--bg) 40%, transparent), color-mix(in oklab, var(--bg) 70%, transparent));
+      opacity: 0; transform: translateY(16px);
+      animation: fadeIn .9s cubic-bezier(.22,1,.36,1) .5s forwards;
+    }
+    .pill { padding: 6px 8px; border-radius: 12px; background: color-mix(in oklab, var(--card) 60%, transparent); border: 1px solid var(--stroke); }
+    .pill .label { font-size: 12px; color: var(--text-dim); }
+    .pill .value { margin-top: 6px; color: var(--text-2); }
+
+    section { padding: 56px 0; }
+    h2 { font-size: clamp(24px, 3.5vw, 32px); margin: 0 0 12px; font-weight: 800; }
+    .lead { color: var(--text-2); max-width: 880px; }
+
+    .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 18px; }
+    .card {
+      background: color-mix(in oklab, var(--card) 60%, transparent);
+      border: 1px solid var(--stroke); border-radius: 16px; padding: 18px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.35);
+      transition: box-shadow .2s ease, transform .15s ease;
+    }
+    .card:hover { box-shadow: 0 12px 40px rgba(0,255,255,.16); transform: translateY(-2px); }
+    .card .k { font-size: 12px; color: var(--text-dim); }
+    .card .v { margin-top: 6px; color: var(--text-2); }
+
+    .list { margin-top: 8px; padding-left: 18px; }
+    .list li { margin: 6px 0; color: var(--text-2); }
+
+    footer { border-top: 1px solid var(--stroke); margin-top: 40px; }
+    .foot {
+      padding: 24px 0; color: var(--text-dim); font-size: 14px;
+      text-align: center; /* centered footer text */
+    }
+
+    /* Special styling for @yaaaori link */
+    .handle {
+      color: var(--teal); text-decoration: none; position: relative; font-weight: 600;
+      transition: color .2s ease, text-shadow .2s ease;
+      text-shadow: 0 0 0 rgba(0,255,255,0);
+    }
+    .handle:hover {
+      color: var(--teal-soft);
+      text-shadow: 0 0 18px rgba(0,255,255,.4);
+    }
+
+    /* Animated background */
+    .bg-canvas { position: fixed; inset: 0; z-index: -1; opacity: .9; filter: saturate(1.2) brightness(.9); }
+    .overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: -2;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(0,255,255,.08), transparent 60%),
+        radial-gradient(1000px 500px at 90% 110%, rgba(139,92,246,.06), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.03), rgba(255,255,255,.03) 1px, transparent 1px, transparent 24px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.02), rgba(255,255,255,.02) 1px, transparent 1px, transparent 24px);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+    .mt-6 { margin-top: 24px; } .mt-8 { margin-top: 32px; } .mt-12 { margin-top: 48px; }
+
+    /* Cursor glow */
+    body::after {
+      content: ""; position: fixed; width: 28rem; height: 28rem; border-radius: 9999px;
+      background: radial-gradient(circle at center, rgba(0,255,255,.12), transparent 60%);
+      pointer-events: none; transform: translate(-50%,-50%); left: var(--mx, -100px); top: var(--my, -100px); z-index: -1;
+    }
+
+    a.inline { color: var(--teal); text-decoration: none; }
+    a.inline:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <canvas class="bg-canvas" id="net"></canvas>
+  <div class="overlay"></div>
+
+  <header>
+    <nav class="container">
+      <div class="brand">
+        <img src="logo.png" alt="Fairblock logo" class="logo">
+        <span>Fairblock</span>
+      </div>
+      <div class="links">
+        <a href="#why">Why</a>
+        <a href="#problem">Problem</a>
+        <a href="#under-hood">Under the Hood</a>
+        <a href="#enterprise">Enterprise Fit</a>
+        <a href="#paths">Integration</a>
+        <a href="#compliance">Compliance</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <h1 class="hero-title">Forget Privacy Clichés: Confidentiality Means Profit</h1>
+      <p class="hero-sub">
+        Stablecoin commerce is here: Stripe, Shopify, PayPal, Robinhood, Circle. Public chains leak sensitive payment data by default—amounts, timing, counterparties—hurting margins and enabling frontrunners. Fairblock delivers programmable confidential stablecoins: encrypt amounts, disclose by policy, keep addresses public for composability.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#contact">Get Started</a>
+        <a class="btn secondary" href="#under-hood">How it Works</a>
+      </div>
+
+      <div class="pill-grid">
+        <div class="pill">
+          <div class="label">Today’s Reality</div>
+          <div class="value">Stripe re‑launched crypto checkout; Shopify merchants accept USDC on Base; PayPal pushes PYUSD; Circle/Stripe announce L1s for stablecoin finance.</div>
+        </div>
+        <div class="pill">
+          <div class="label">Leak = Lost P&amp;L</div>
+          <div class="value">Public mempools and block explorers expose order flow. Confidentiality protects margins and negotiation leverage.</div>
+        </div>
+        <div class="pill">
+          <div class="label">Fairblock Solution</div>
+          <div class="value">Encrypt amounts, keep addresses visible, enable policy‑driven selective disclosure. No protocol changes required.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="problem" class="container">
+      <h2>The problem: public blockchains leak sensitive business data</h2>
+      <p class="lead">Transparency is great for verifiability—but too public for enterprise payments. If you’re Shopify, Amazon, Walmart, PayPal, or Stripe, exposure creates:</p>
+      <ul class="list">
+        <li>Commercial intelligence leakage: volumes, margins, supplier/treasury relationships, timing become legible to competitors and brokers.</li>
+        <li>Pre‑payment exploitation: public mempools invite frontrunning and sandwich attacks on checkout flows.</li>
+        <li>Compliance friction: frameworks prefer encryption/minimization—broadcasting amounts conflicts with that.</li>
+        <li>Lower customer LTV: repeat purchases expose loyal customers to poaching.</li>
+      </ul>
+      <p class="mt-6 lead">TradFi solved this with dark pools and iceberg orders. Crypto amplifies the problem by design. Fairblock gives payments the confidentiality rails they need.</p>
+    </section>
+
+    <section id="why" class="container">
+      <h2>Why enterprises should care</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="k">1) Strategic market positioning</div>
+          <div class="v">Mainstream stablecoin adoption is happening. Next step: application‑specific stablecoins tailored to enterprise use. Control your dollar stack and execution quality.</div>
+        </div>
+        <div class="card">
+          <div class="k">2) Brand and data moat</div>
+          <div class="v">Checkout data is a moat. Making it queryable publicly erodes negotiation leverage and enables predatory routing.</div>
+        </div>
+        <div class="card">
+          <div class="k">3) Bad execution is lost margin</div>
+          <div class="v">Information leakage degrades fills and increases slippage. Onchain rails should meet TradFi’s standard: no reordering/insertion attacks.</div>
+        </div>
+        <div class="card">
+          <div class="k">4) Privacy reduces legal risk</div>
+          <div class="v">Regulators want controls, records, sanctions compliance, and selective disclosure—not public doxxing of amounts.</div>
+        </div>
+        <div class="card">
+          <div class="k">5) Market structure reality</div>
+          <div class="v">~50% of U.S. equity volume executes off‑exchange in ATS/dark pools to reduce signaling risk. Confidential execution wins in real markets.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="under-hood" class="container">
+      <h2>A look under the hood</h2>
+      <p class="lead">Enterprises don’t buy primitives—they buy outcomes: better execution, selective disclosure, low‑latency checkouts, composability, strong guarantees. Fairblock uses multimodal cryptography:</p>
+      <div class="cards">
+        <div class="card"><div class="k">Policy‑gated access</div><div class="v">MPC/IBE for who sees what and when.</div></div>
+        <div class="card"><div class="k">Targeted validity</div><div class="v">ZK proofs for correctness where needed.</div></div>
+        <div class="card"><div class="k">Performance</div><div class="v">Lightweight homomorphic encryption tuned for payments.</div></div>
+        <div class="card"><div class="k">Acceleration</div><div class="v">TEE used as accelerators—not trust anchors.</div></div>
+      </div>
+      <p class="mt-6 lead">Standard offering: confidentiality of amounts/balances while keeping addresses public. Optional layers for KYB/KYC‑scoped flows:</p>
+      <ul class="list">
+        <li>Selective disclosure via threshold IBE.</li>
+        <li>Proofs of non‑inclusion in OFAC lists.</li>
+        <li>Provider integrations (Chainalysis, Range Security) for monitoring.</li>
+      </ul>
+    </section>
+
+    <section id="enterprise" class="container">
+      <h2>ZK mixers and general‑purpose ZK are not suitable for enterprises</h2>
+      <p class="lead">Mixers were built for obfuscation, not business policy. Enterprises need role‑based disclosure, audit channels, KMS, and per‑merchant controls.</p>
+      <div class="cards">
+        <div class="card"><div class="k">Built for policy</div><div class="v">Encrypt amounts, keep addresses visible for transparency; selective disclosure via decentralized mechanism.</div></div>
+        <div class="card"><div class="k">Range proofs</div><div class="v">Use ZK to ensure validity without revealing amounts.</div></div>
+        <div class="card"><div class="k">Plug‑and‑play</div><div class="v">Works with existing chains—no migration to a privacy‑only chain.</div></div>
+      </div>
+
+      <h2 class="mt-12">TFHE isn’t the silver bullet</h2>
+      <p class="lead">General FHE remains slow and research‑stage for high‑throughput payments. Reported TFHE throughput is typically in the tens of TPS, not production checkout scale. Some teams add TEEs to push ~100 TPS, but trust and verification trade‑offs persist.</p>
+      <div class="cards">
+        <div class="card"><div class="k">Performance limits</div><div class="v">FHE is orders of magnitude slower than plaintext; throughput bottlenecks hinder real‑time commerce.</div></div>
+        <div class="card"><div class="k">Security/trust</div><div class="v">Centralized coprocessors and single TEEs create single‑point risks and unverifiable assumptions.</div></div>
+        <div class="card"><div class="k">Fairblock’s edge</div><div class="v">Optimized HE for payments, MPC/IBE for decentralized compliance, onchain performance, cross‑chain interoperability.</div></div>
+      </div>
+
+      <h2 class="mt-12">TEE‑only approaches are insufficient</h2>
+      <p class="lead">TEEs shift trust to hardware vendors and attestations; history shows enclave leaks/side‑channels. We treat TEEs as optional defense layers, not sole trust points. If you’re building on TEE‑anchored chains, plug in Fairblock for compliant confidentiality and cross‑chain reach.</p>
+    </section>
+
+    <section id="paths" class="container">
+      <h2>Fairblock integration paths</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="k">Path A: Fast & permissionless</div>
+          <div class="v">Deploy contracts to route sensitive calls (payments, payouts, refunds) to Fairblock’s onchain cryptographic computer via cross‑chain messaging. Works across EVM, CosmWasm, Solana—no protocol changes needed.</div>
+        </div>
+        <div class="card">
+          <div class="k">Path B: Natively embedded</div>
+          <div class="v">Embed at protocol layer (Rust modules, Cosmos SDK, EVM precompiles). Start with A, prove value, scale adoption, go native if necessary.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compliance" class="container">
+      <h2>Compliance: privacy is the requirement, not optional</h2>
+      <ul class="list">
+        <li>OFAC/FinCEN: Mixer‑style designs trigger scrutiny; enterprises need controllable, selective transparency.</li>
+        <li>GDPR: Art. 25/32 mandate encryption and minimization; broadcasting amounts is the opposite.</li>
+        <li>CCPA/PIPEDA: Favor encryption/minimization.</li>
+        <li>MiCA/EU TFR: Share originator/beneficiary info with counterparties/regulators, not the public internet.</li>
+        <li>Asia (MAS, HK, Japan APPI, Korea PIPA/FSC): Encrypt by default, disclose by policy.</li>
+      </ul>
+      <p class="mt-6 lead">Confidentiality is already the norm: Venmo, SWIFT, dark pools (40–50% US equity volume), PCI DSS, FINRA. Onchain should meet the same standard.</p>
+    </section>
+
+    <section id="contact" class="container">
+      <h2>Build confidential stablecoin payments</h2>
+      <p class="lead">Fairblock provides short paths to ship compliant, composable, confidential stablecoin payments. If you run payments, marketplaces, brokerage, or stablecoins at Robinhood, Stripe, Shopify, Amazon, or Walmart—let’s build.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://x.com/0xfairblock" target="_blank" rel="noopener">Contact @0xfairblock</a>
+        <a class="btn secondary" href="https://x.com/jmsb43" target="_blank" rel="noopener">Contact @jmsb43</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot">
+      Built with ❤️ for the Fairblock community, by
+      <a class="handle" href="https://x.com/yaaaori" target="_blank" rel="noopener">@yaaaori</a>
+      / Confidentiality → Profit.
+    </div>
+  </footer>
+
+  <script>
+    // Magnetic hover for buttons
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width/2;
+        const y = e.clientY - r.top - r.height/2;
+        btn.style.transform = `translate(${x*0.06}px, ${y*0.06}px)`;
+      });
+      btn.addEventListener('mouseleave', () => { btn.style.transform = 'translate(0,0)'; });
+    });
+
+    // Cursor teal glow
+    window.addEventListener('mousemove', e => {
+      document.body.style.setProperty('--mx', e.clientX + 'px');
+      document.body.style.setProperty('--my', e.clientY + 'px');
+    });
+
+    // Animated network background
+    (function () {
+      const c = document.getElementById('net');
+      const ctx = c.getContext('2d');
+      function resize() { c.width = window.innerWidth; c.height = Math.max(500, window.innerHeight); }
+      resize(); window.addEventListener('resize', resize);
+
+      const N = 80;
+      const pts = Array.from({ length: N }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35
+      }));
+      function frame() {
+        ctx.clearRect(0,0,c.width,c.height);
+        for (let i=0;i<N;i++){
+          for (let j=i+1;j<N;j++){
+            const dx = pts[i].x - pts[j].x;
+            const dy = pts[i].y - pts[j].y;
+            const d2 = dx*dx + dy*dy;
+            const R = 140*140;
+            if (d2 < R) {
+              const a = 1 - d2/R;
+              ctx.strokeStyle = `rgba(0,255,255,${a*0.12})`;
+              ctx.beginPath();
+              ctx.moveTo(pts[i].x, pts[i].y);
+              ctx.lineTo(pts[j].x, pts[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+        for (const p of pts) {
+          ctx.fillStyle = 'rgba(0,255,255,0.35)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, Math.PI*2); ctx.fill();
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > c.width) p.vx *= -1;
+          if (p.y < 0 || p.y > c.height) p.vy *= -1;
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
+    })();
+  </script>
+</body>
+</html>
